@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentos de la arquitectura informática, patrones y metodologías</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --panel2:#1c2129; --line:#2a313c;
+    --ink:#e8ecf1; --ink2:#aab4c0; --ink3:#7d8894;
+    --accent:#5b9dff; --accent2:#7ee2b8; --warn:#ffb868;
+    --radius:14px; --maxw:1560px;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f7f9; --panel:#ffffff; --panel2:#f0f2f6; --line:#dfe4ea;
+    --ink:#161a21; --ink2:#4a5563; --ink3:#78828f;
+    --accent:#1f6feb; --accent2:#0f8a63; --warn:#a8631b;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:17px; line-height:1.68;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- Cabecera ---------- */
+  header.top{
+    position:sticky; top:0; z-index:50;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar{
+    max-width:var(--maxw); margin:0 auto; padding:10px 22px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .brand{font-weight:650; font-size:15px; letter-spacing:.2px; white-space:nowrap}
+  .brand span{color:var(--ink3); font-weight:400}
+  .topbar .spacer{flex:1}
+  button.ghost{
+    background:var(--panel2); color:var(--ink2); border:1px solid var(--line);
+    border-radius:9px; padding:7px 12px; font-size:13.5px; cursor:pointer;
+    font-family:var(--sans);
+  }
+  button.ghost:hover{color:var(--ink); border-color:var(--accent)}
+
+  /* barra de progreso */
+  #progress{height:2px; background:transparent}
+  #progress > i{display:block; height:2px; width:0; background:var(--accent)}
+
+  /* ---------- Hero ---------- */
+  .hero{max-width:var(--maxw); margin:0 auto; padding:56px 22px 8px}
+  .kicker{font-family:var(--mono); font-size:12.5px; letter-spacing:1.4px;
+    text-transform:uppercase; color:var(--accent2); margin:0 0 14px}
+  h1{font-size:clamp(30px,4.6vw,44px); line-height:1.15; margin:0 0 16px;
+    letter-spacing:-.02em; font-weight:700}
+  .lede{font-size:19px; color:var(--ink2); max-width:78ch; margin:0 0 26px}
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 22px 100px;
+    display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+  @media (max-width:900px){ .wrap{grid-template-columns:1fr; gap:0} nav.toc{display:none} }
+
+  nav.toc{position:sticky; top:74px; align-self:start; font-size:14px;
+    max-height:calc(100vh - 100px); overflow:auto; padding-right:6px}
+  nav.toc p{font-family:var(--mono); font-size:11px; letter-spacing:1.2px;
+    text-transform:uppercase; color:var(--ink3); margin:0 0 10px}
+  nav.toc a{display:block; color:var(--ink2); padding:4px 0 4px 12px;
+    border-left:2px solid transparent; line-height:1.35}
+  nav.toc a:hover{color:var(--ink); text-decoration:none}
+  nav.toc a.active{color:var(--accent); border-left-color:var(--accent)}
+
+  main{min-width:0}
+  section{scroll-margin-top:90px; margin:0 0 54px}
+  h2{font-size:26px; letter-spacing:-.01em; margin:0 0 6px; font-weight:680}
+  h2 .num{font-family:var(--mono); font-size:14px; color:var(--accent2);
+    margin-right:10px; vertical-align:2px}
+  h3{font-size:19px; margin:32px 0 8px; font-weight:640;
+    padding-bottom:6px; border-bottom:1px solid var(--line)}
+  h4{font-size:16.5px; margin:22px 0 6px; font-weight:640; color:var(--ink)}
+  p{margin:0 0 14px}
+  em{color:var(--ink); font-style:italic}
+  strong{font-weight:660}
+  code{font-family:var(--mono); font-size:.9em; background:var(--panel2);
+    padding:2px 6px; border-radius:5px; border:1px solid var(--line)}
+
+  ul,ol{margin:0 0 16px; padding-left:22px}
+  li{margin:0 0 8px}
+  li::marker{color:var(--ink3)}
+
+  blockquote{margin:0 0 16px; padding:2px 0 2px 16px;
+    border-left:3px solid var(--accent); color:var(--ink2)}
+
+  /* ---------- Paneles desplegables ---------- */
+  .deep{
+    margin:18px 0 22px; border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--panel); overflow:hidden;
+  }
+  .deep > summary{
+    cursor:pointer; list-style:none; padding:13px 18px;
+    display:flex; align-items:center; gap:11px; font-weight:600; font-size:15.5px;
+    color:var(--ink); user-select:none;
+  }
+  .deep > summary::-webkit-details-marker{display:none}
+  .deep > summary:hover{background:var(--panel2)}
+  .deep > summary .ico{
+    flex:0 0 auto; width:22px; height:22px; border-radius:6px;
+    background:color-mix(in srgb, var(--accent) 18%, transparent);
+    color:var(--accent); display:grid; place-items:center;
+    font-family:var(--mono); font-size:13px; font-weight:700;
+    transition:transform .18s ease;
+  }
+  .deep[open] > summary .ico{transform:rotate(45deg)}
+  .deep > summary .hint{margin-left:auto; font-size:12px; font-weight:400;
+    color:var(--ink3); font-family:var(--mono); white-space:nowrap}
+  .deep[open] > summary{border-bottom:1px solid var(--line)}
+  .deep .body{padding:18px 22px 6px; background:var(--panel2)}
+  .deep .body > *:last-child{margin-bottom:14px}
+  .deep.wide .body{padding:18px 22px 6px}
+
+  /* enlaces-interruptor junto a los terminos */
+  button.term{
+    background:none; border:0; padding:0; font:inherit; color:var(--accent);
+    cursor:pointer; border-bottom:1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  button.term:hover{background:color-mix(in srgb, var(--accent) 12%, transparent);
+    border-bottom-style:solid; border-radius:3px}
+
+  /* ---------- Tablas ---------- */
+  .tablewrap{overflow-x:auto; margin:0 0 20px; border:1px solid var(--line);
+    border-radius:var(--radius)}
+  table{border-collapse:collapse; width:100%; font-size:15px; min-width:520px}
+  th,td{text-align:left; padding:11px 15px; border-bottom:1px solid var(--line);
+    vertical-align:top}
+  thead th{background:var(--panel2); font-weight:640; color:var(--ink)}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover td{background:color-mix(in srgb, var(--accent) 5%, transparent)}
+  td:first-child{color:var(--ink); font-weight:560}
+
+  /* ---------- Comparativas / tarjetas ---------- */
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:0 0 20px}
+  @media (max-width:700px){ .grid2{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); padding:15px 17px}
+  .card h5{margin:0 0 7px; font-size:15px; font-weight:640;
+    color:var(--accent2); font-family:var(--mono); letter-spacing:.3px}
+  .card p{font-size:15px; color:var(--ink2); margin:0}
+  .card ul{margin:0; padding-left:18px; font-size:15px; color:var(--ink2)}
+
+  .callout{
+    background:color-mix(in srgb, var(--warn) 10%, var(--panel));
+    border:1px solid color-mix(in srgb, var(--warn) 35%, var(--line));
+    border-radius:var(--radius); padding:15px 18px; margin:0 0 20px;
+    font-size:15.5px; color:var(--ink2);
+  }
+  .callout b{color:var(--warn)}
+
+  .pill{display:inline-block; font-family:var(--mono); font-size:11.5px;
+    letter-spacing:.6px; text-transform:uppercase; color:var(--ink2);
+    background:var(--panel2); border:1px solid var(--line);
+    border-radius:999px; padding:3px 10px; margin:0 6px 6px 0}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line); margin-top:20px}
+  footer .inner{max-width:var(--maxw); margin:0 auto; padding:26px 22px 50px;
+    font-size:14px; color:var(--ink3); display:flex; gap:16px; flex-wrap:wrap;
+    align-items:center}
+  footer .inner .spacer{flex:1}
+
+  /* boton volver arriba */
+  #totop{position:fixed; right:20px; bottom:20px; z-index:60; opacity:0;
+    pointer-events:none; transition:opacity .2s}
+  #totop.on{opacity:1; pointer-events:auto}
+
+  @media print{
+    :root{--bg:#fff; --panel:#fff; --panel2:#fff; --ink:#000; --ink2:#222;
+          --ink3:#555; --line:#bbb; --accent:#0b3d91; --accent2:#0b6}
+    header.top,nav.toc,#totop,#progress{display:none !important}
+    .wrap{display:block; padding:0}
+    .deep{border:1px solid #bbb; break-inside:avoid}
+    .deep > summary{display:none}
+    .deep .body{display:block !important; background:#fff}
+    .deep{border-left:3px solid #999}
+    body{font-size:11.5pt}
+    a{color:#000; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar">
+    <div class="brand">Fundamentos de arquitectura <span>· patrones y metodologías</span></div>
+    <div class="spacer"></div>
+    <button class="ghost" id="expandAll">Expandir todo</button>
+    <button class="ghost" id="themeBtn">Tema claro</button>
+    <button class="ghost" id="printBtn">Imprimir / PDF</button>
+  </div>
+  <div id="progress"><i></i></div>
+</header>
+<div class="hero">
+  <p class="kicker">Documento de referencia · Ingeniería de software</p>
+  <h1>Fundamentos de la arquitectura informática, patrones y metodologías</h1>
+  <p class="lede">La arquitectura como disciplina de decisiones costosas de revertir: qué la
+  define, qué la limita, con qué patrones se construye y con qué metodologías se gobierna.
+  Pulsa cualquier término <button class="term" data-open="deep-acoplamiento">subrayado</button>
+  o los paneles <strong>+</strong> para desplegar la explicación extendida.</p>
+</div><div class="wrap"><nav class="toc">
+  <p>Contenido</p>
+  <a href="#fundamentos">1 · Fundamentos</a>
+  <a href="#calidad">Atributos de calidad</a>
+  <a href="#teoremas">Teoremas y límites</a>
+  <a href="#conceptos">Conceptos estructurantes</a>
+  <a href="#estilos">Estilos arquitectónicos</a>
+  <a href="#patrones">2 · Patrones</a>
+  <a href="#diseno">Patrones de diseño</a>
+  <a href="#arqui">Patrones arquitectónicos</a>
+  <a href="#datos">Datos e integración</a>
+  <a href="#antipatrones">Antipatrones</a>
+  <a href="#metodologias">3 · Metodologías</a>
+  <a href="#proceso">De proceso</a>
+  <a href="#ingenieria">De ingeniería y diseño</a>
+  <a href="#gestion">De gestión y estimación</a>
+  <a href="#encaje">Cómo se encaja todo</a>
+</nav><main>
+<section id="fundamentos">
+  <h2><span class="num">01</span>Fundamentos de arquitectura</h2>
+  <p>La arquitectura de software es el conjunto de decisiones estructurales que definen cómo se
+  organiza un sistema: sus componentes, cómo se comunican, dónde vive el estado y qué
+  restricciones gobiernan su evolución. La idea central es que <strong>no todas las decisiones
+  cuestan lo mismo</strong>: unas son baratas de revertir (una librería, un nombre de tabla) y
+  otras son prácticamente irreversibles (el modelo de datos, el estilo de comunicación entre
+  servicios, el proveedor de nube). La arquitectura es, sobre todo, la disciplina de acertar en
+  las segundas.</p>
+
+  <details class="deep" id="deep-coste-decision">
+    <summary><span class="ico">+</span>Cómo distinguir una decisión arquitectónica de una trivial
+      <span class="hint">3 criterios</span></summary>
+    <div class="body">
+      <p>Una decisión merece tratamiento arquitectónico cuando cumple al menos dos de estos
+      tres criterios. Si cumple uno solo, normalmente es una decisión de diseño local y no
+      conviene elevarla.</p>
+      <ul>
+        <li><strong>Irreversibilidad</strong> — deshacerla obliga a reescribir, migrar datos o
+        renegociar con terceros. Un nombre de tabla se cambia en una migración; un esquema de
+        particionado por cliente, no.</li>
+        <li><strong>Alcance</strong> — afecta a varios equipos, servicios o productos a la vez.
+        Lo que solo toca un módulo se decide dentro del módulo.</li>
+        <li><strong>Coste de cambio acumulado</strong> — cada día que pasa encarece la
+        corrección porque más código depende de ella. Es la diferencia entre un atajo puntual
+        y una deuda que se capitaliza.</li>
+      </ul>
+      <p>El instrumento habitual para registrarlas son los <strong>ADR</strong> (Architecture
+      Decision Records): un documento corto con contexto, decisión tomada, alternativas
+      descartadas y consecuencias. Cuestan veinte minutos y valen meses de discusión
+      evitada.</p>
+      <div class="callout"><b>Regla práctica:</b> si al proponer un cambio alguien pregunta
+      «¿y esto cuánto tarda en revertirse?» y la respuesta es «semanas», estás ante una
+      decisión arquitectónica. Documenta el porqué antes, no después.</div>
+    </div>
+  </details>
+
+  <h3 id="calidad">Atributos de calidad</h3>
+  <p>La arquitectura existe para satisfacer los <em>atributos de calidad</em> o «requisitos no
+  funcionales», que son el criterio real de éxito:</p>
+  <ul>
+    <li><strong>Rendimiento</strong>: latencia (p50, p95, p99) y throughput.</li>
+    <li><strong>Escalabilidad</strong>: capacidad de crecer en carga sin rediseño. Escalado
+      vertical (más máquina) vs. horizontal (más máquinas).</li>
+    <li><strong>Disponibilidad</strong>: porcentaje de tiempo operativo; se expresa
+      habitualmente en «nueves» (99,9 % ≈ 8,7 h de caída al año).</li>
+    <li><strong>Mantenibilidad</strong>: facilidad para entender y modificar el sistema.</li>
+    <li><strong>Seguridad</strong>: confidencialidad, integridad, disponibilidad,
+      autenticación, autorización, auditoría.</li>
+    <li><strong>Observabilidad</strong>: capacidad de entender el estado interno desde el
+      exterior (logs, métricas, trazas).</li>
+    <li><strong>Coste</strong> y <strong>time-to-market</strong>, que compiten con todo lo
+      anterior.</li>
+  </ul>
+  <p>Estos atributos <strong>se compensan entre sí</strong>: no se maximizan todos a la vez. La
+  arquitectura es la negociación explícita de esos compromisos (<em>trade-offs</em>).</p>
+
+  <details class="deep" id="deep-atributos">
+    <summary><span class="ico">+</span>Atributos de calidad: cómo se miden y qué sacrifican
+      <span class="hint">tabla de compromisos</span></summary>
+    <div class="body">
+      <p>Un atributo de calidad no es una aspiración («que sea rápido») sino un escenario
+      medible: <em>fuente del estímulo, estímulo, entorno, artefacto afectado, respuesta y
+      medida de la respuesta</em>. Sin la medida, no es un requisito; es un deseo.</p>
+      <div class="grid2">
+        <div class="card"><h5>DISPONIBILIDAD</h5>
+          <p>Se mide como disponibilidad anual, MTBF (tiempo medio entre fallos) y MTTR
+          (tiempo medio de reparación). Subir de 99,9 % a 99,99 % multiplica el coste de
+          operación e infraestructura; casi nunca es un objetivo que valga la pena por
+          defecto.</p></div>
+        <div class="card"><h5>RENDIMIENTO</h5>
+          <p>La media miente. Un p99 alto significa que un usuario de cada cien sufre; si ese
+          usuario es quien paga, es el único percentil que importa. Latencia y throughput
+          chocan: optimizar uno suele degradar el otro.</p></div>
+        <div class="card"><h5>MANTENIBILIDAD</h5>
+          <p>Medida indirecta pero útil: tiempo hasta el primer cambio productivo de un
+          desarrollador nuevo, y tamaño del «radio de impacto» de un cambio. Se compra con
+          <button class="term" data-open="deep-acoplamiento">bajo acoplamiento</button> y
+          pruebas automatizadas.</p></div>
+        <div class="card"><h5>SEGURIDAD</h5>
+          <p>No es un atributo más: es una restricción que condiciona a los demás. Superficie
+          de ataque, cifrado en tránsito y en reposo, mínimo privilegio, trazabilidad
+          completa.</p></div>
+        <div class="card"><h5>ESCALABILIDAD</h5>
+          <p>Se mide con la curva de coste por unidad de carga. Un sistema que escala en
+          lineal es el objetivo; uno que escala en cuadrático tiene un techo estructural que
+          ninguna máquina adicional arregla.</p></div>
+        <div class="card"><h5>COSTE / TIME-TO-MARKET</h5>
+          <p>Los atributos que casi nunca aparecen en el documento y siempre deciden. Un
+          sistema perfecto entregado dos trimestres tarde es un fracaso comercial.</p></div>
+      </div>
+      <p>La consecuencia práctica: <strong>elegir es renunciar</strong>. Decir «queremos alta
+      disponibilidad, consistencia fuerte, latencia mínima y coste bajo» es no haber decidido
+      nada. El trabajo del arquitecto es escribir qué se sacrifica y por qué.</p>
+    </div>
+  </details>
+
+  <h3 id="teoremas">Los teoremas que limitan lo posible</h3>
+  <p>Tres resultados marcan el terreno y conviene tenerlos presentes:</p>
+  <ul>
+    <li><strong>CAP</strong>: ante una partición de red (P), un sistema distribuido debe elegir
+      entre consistencia (C) y disponibilidad (A). No se pueden tener las tres
+      simultáneamente.</li>
+    <li><strong>PACELC</strong>: la extensión de CAP — incluso sin partición (<em>else</em>, E),
+      hay que elegir entre latencia (L) y consistencia (C).</li>
+    <li><strong>Teorema de la falacia distribuida</strong>: la red no es fiable, la latencia no
+      es cero, el ancho de banda no es infinito, la red no es segura, la topología cambia, hay
+      un administrador, el transporte tiene coste. Diseñar ignorando esto produce sistemas
+      frágiles.</li>
+  </ul>
+
+  <details class="deep" id="deep-cap">
+    <summary><span class="ico">+</span>CAP y PACELC en la práctica: qué se elige y cuándo
+      <span class="hint">ejemplos reales</span></summary>
+    <div class="body">
+      <p>CAP describe solo el momento de la partición — que en un sistema distribuido no es una
+      hipótesis, es una certeza estadística. PACELC añade la vida normal, que es donde el
+      sistema pasa el 99,9 % del tiempo: <strong>si hay Partición, elige entre A y C; Else,
+      elige entre L y C</strong>.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Si el requisito es…</th><th>Se suele elegir</th><th>Consecuencia aceptada</th></tr></thead>
+          <tbody>
+            <tr><td>No perder un asiento vendido</td><td>CP (consistencia)</td><td>En la partición se rechazan peticiones: el usuario ve un error, no un doble booking.</td></tr>
+            <tr><td>Seguir vendiendo siempre</td><td>AP (disponibilidad)</td><td>Se acepta y reconcilia después: posibles conflictos y lógica de resolución.</td></tr>
+            <tr><td>Un feed que cargue rápido</td><td>EL (latencia)</td><td>Lecturas potencialmente obsoletas durante milisegundos: irrelevante para el negocio.</td></tr>
+            <tr><td>Un saldo bancario</td><td>EC (consistencia)</td><td>Lecturas más lentas y coordinación entre nodos: el coste es el precio de no mentir.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La consecuencia de diseño más útil: la consistencia <strong>no es una propiedad global
+      del sistema</strong> sino una decisión por operación. Un mismo producto puede ser
+      AP para el catálogo y CP para el pago, y de hecho casi siempre lo es.</p>
+      <div class="callout"><b>Malentendido frecuente:</b> CAP no dice que haya que elegir dos
+      de tres a nivel de sistema. Dice que ante una partición no se puede garantizar
+      simultáneamente consistencia lineal y disponibilidad total. Sin partición, se pueden
+      tener ambas.</div>
+    </div>
+  </details>
+
+  <h3 id="conceptos">Conceptos estructurantes</h3>
+  <ul>
+    <li><button class="term" data-open="deep-acoplamiento">Acoplamiento y cohesión</button>:
+      módulos muy cohesionados internamente y poco acoplados entre sí. Es la métrica más
+      antigua y más vigente de la buena arquitectura.</li>
+    <li><button class="term" data-open="deep-limites">Encapsulación y límites</button>
+      (<em>boundaries</em>): cada módulo oculta sus decisiones internas. El límite es lo que se
+      puede cambiar sin romper el exterior.</li>
+    <li><strong>Contratos</strong>: interfaces explícitas y estables; los detalles se
+      implementan detrás.</li>
+    <li><button class="term" data-open="deep-estado">Estado</button>: dónde vive, quién lo
+      muta, cómo se replica. El estado compartido mutable es la fuente principal de
+      complejidad accidental.</li>
+    <li><strong>Idempotencia y consistencia</strong> (fuerte, eventual, causal): decisiones que
+      condicionan toda la comunicación.</li>
+  </ul>
+
+  <details class="deep" id="deep-acoplamiento">
+    <summary><span class="ico">+</span>Acoplamiento y cohesión, en detalle
+      <span class="hint">el criterio base</span></summary>
+    <div class="body">
+      <p>Son las dos caras de una misma medida. <strong>Cohesión</strong> es cuánto pertenecen
+      entre sí los elementos de un módulo; <strong>acoplamiento</strong> es cuánto depende un
+      módulo de otro. El objetivo es <em>alta cohesión, bajo acoplamiento</em>, y el motivo es
+      económico: el acoplamiento es lo que convierte un cambio pequeño en una cascada de
+      modificaciones.</p>
+
+      <h4>Tipos de cohesión, de peor a mejor</h4>
+      <ol>
+        <li><strong>Coincidente (coincidental)</strong> — el módulo agrupa cosas sin relación
+        («Utilidades», «Helpers»). Es el síntoma más claro de un módulo mal trazado.</li>
+        <li><strong>Lógica</strong> — tareas del mismo tipo pero distintas, controladas por un
+        parámetro de modo. Frecuente en métodos con un <code>flag</code> que cambia el
+        comportamiento entero.</li>
+        <li><strong>Temporal</strong> — cosas que ocurren al mismo tiempo (toda la
+        inicialización junta).</li>
+        <li><strong>Procedimental</strong> — pasos de una secuencia, sin compartir datos.</li>
+        <li><strong>Comunicacional</strong> — operan sobre los mismos datos de entrada.</li>
+        <li><strong>Secuencial</strong> — la salida de una parte alimenta la siguiente.</li>
+        <li><strong>Funcional</strong> — todas las partes colaboran en una única tarea bien
+        definida. Es el objetivo.</li>
+      </ol>
+
+      <h4>Tipos de acoplamiento, de peor a mejor</h4>
+      <ol>
+        <li><strong>Por contenido</strong> — un módulo modifica los datos internos de otro.
+        Rompe el encapsulamiento sin remedio.</li>
+        <li><strong>Común / global</strong> — varios módulos comparten un estado global mutable
+        (un singleton con estado, una variable global). Es la causa raíz de los fallos que no
+        se reproducen.</li>
+        <li><strong>De control</strong> — un módulo le pasa a otro un flag que decide su flujo
+        interno. El llamante conoce la implementación del llamado.</li>
+        <li><strong>Externo</strong> — dependencia de un formato o protocolo impuesto por
+        fuera (un esquema de fichero concreto, una librería concreta de terceros).</li>
+        <li><strong>De sello (<em>stamp</em>)</strong> — se pasa una estructura entera cuando
+        solo se necesitaba un campo.</li>
+        <li><strong>De datos</strong> — se intercambian solo datos simples por parámetros. Es
+        el acoplamiento aceptable.</li>
+        <li><strong>Nulo o por mensaje</strong> — la comunicación pasa por una abstracción
+        (un evento, un contrato) sin conocer al otro extremo. Es el ideal.</li>
+      </ol>
+
+      <h4>Cómo se mide</h4>
+      <ul>
+        <li><strong>Acoplamiento aferente y eferente (Ca / Ce)</strong>: cuántos módulos
+        dependen de este y de cuántos depende.</li>
+        <li><strong>Inestabilidad I = Ce / (Ca + Ce)</strong>. Valores cercanos a 0 indican un
+        módulo estable del que todos dependen — debería ser abstracto y cambiar poco.
+        Cercanos a 1, un módulo inestable que nadie debería usar como base.</li>
+        <li><strong>Abstracción A = clases abstractas / clases totales</strong>. El
+        <em>principio de estabilidad de dependencias</em> pide que A + I ≈ 1: lo estable es
+        abstracto, lo concreto es inestable.</li>
+      </ul>
+
+      <div class="callout"><b>Prueba de campo:</b> coge el módulo que más veces has tenido que
+      tocar al arreglar cosas no relacionadas. Tiene alta cohesión aparente y acoplamiento
+      alto real. Ese módulo es tu verdadero problema arquitectónico, con independencia de lo
+      bonito que sea el diagrama.</div>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-limites">
+    <summary><span class="ico">+</span>Encapsulación, límites y contratos
+      <span class="hint">qué es un buen límite</span></summary>
+    <div class="body">
+      <p>Un <strong>límite</strong> es la línea que decide qué puede cambiar sin romper nada
+      fuera. No es un directorio ni un diagrama: es un compromiso sobre la interfaz. Todo lo
+      que queda detrás del límite es libre de cambiar; todo lo que cruza es contrato.</p>
+      <h4>Qué hace bueno a un límite</h4>
+      <ul>
+        <li><strong>Poca superficie</strong> — cuanto menos ofrece al exterior, menos se puede
+        romper. Un puerto con un método es mejor que una fachada con veinte.</li>
+        <li><strong>Estable</strong> — cambia menos que quienes dependen de él. Si el contrato
+        cambia con cada iteración, no es un límite, es una fuga.</li>
+        <li><strong>Expresado en el lenguaje del dominio</strong> — <code>registrarPedido()</code>
+        y no <code>insertarFila()</code>. Un contrato con nombres de tabla obliga al dominio a
+        conocer la persistencia.</li>
+        <li><strong>Oculto en su implementación</strong> — nada del interior se filtra por el
+        retorno (sin entidades de ORM expuestas, sin excepciones de la base de datos).</li>
+      </ul>
+      <h4>Fugas típicas de un límite</h4>
+      <ul>
+        <li>Devolver una entidad de base de datos desde la capa de dominio.</li>
+        <li>Dejar escapar excepciones específicas de una librería de terceros.</li>
+        <li>Un campo «de paso» que solo existe porque el consumidor lo necesita.</li>
+        <li>Un tipo de datos compartido (una fecha, un importe) definido por la base de datos
+        y usado en el negocio.</li>
+      </ul>
+      <p>La prueba: <strong>si cambias el sistema de almacenamiento o el protocolo, ¿cuántas
+      clases se tocan?</strong> Si la respuesta es «una», el límite funciona.</p>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-estado">
+    <summary><span class="ico">+</span>Estado, idempotencia y tipos de consistencia
+      <span class="hint">la fuente de complejidad</span></summary>
+    <div class="body">
+      <p>La mayor parte de la complejidad accidental de un sistema no viene de su lógica sino
+      del <strong>estado compartido mutable</strong>: dos partes que pueden modificar el mismo
+      dato al mismo tiempo. La arquitectura funcional moderna empuja en tres direcciones:
+      reducir el estado mutable, hacer explícito dónde vive, y que las operaciones sean
+      repetibles sin efecto.</p>
+      <div class="grid2">
+        <div class="card"><h5>IDEMPOTENCIA</h5>
+        <p>Aplicar la misma operación dos veces produce el mismo resultado que aplicarla una.
+        Es obligatorio cuando existe reintento, que es siempre en un sistema distribuido.
+        Se implementa con claves de idempotencia, operaciones <em>upsert</em> o condiciones
+        en la escritura.</p></div>
+        <div class="card"><h5>CONSISTENCIA FUERTE</h5>
+        <p>Toda lectura ve la última escritura. El coste es coordinación: quórums, bloqueos o
+        un único punto que ordena. Merma disponibilidad y latencia en la partición.</p></div>
+        <div class="card"><h5>CONSISTENCIA EVENTUAL</h5>
+        <p>Si cesan las escrituras, todas las réplicas convergen. Rápida y disponible, pero
+        obliga a la aplicación a tolerar lecturas antiguas: estados «pendiente», reintentos
+        visibles al usuario.</p></div>
+        <div class="card"><h5>CONSISTENCIA CAUSAL</h5>
+        <p>Respeta el orden de los eventos relacionados. Garantiza que un comentario nunca
+        aparece antes del mensaje al que responde, sin exigir un orden global. Es el punto
+        medio más usado en la práctica.</p></div>
+      </div>
+      <p>Regla de diseño: <strong>el estado inmutable es gratis y el compartido se paga</strong>.
+      Cuanto más se pueda representar el sistema como una secuencia de hechos (eventos) y
+      menos como una tabla que todos mutan, menos clases de fallo existen.</p>
+    </div>
+  </details>
+
+  <h3 id="estilos">Estilos arquitectónicos</h3>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Estilo</th><th>Cuándo encaja</th><th>Coste</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Monolito en capas</strong></td><td>Equipos pequeños, dominio poco conocido</td><td>Difícil de escalar organizativamente</td></tr>
+        <tr><td><strong>Monolito modular</strong></td><td>Punto medio muy razonable por defecto</td><td>Disciplina de módulos continua</td></tr>
+        <tr><td><strong>Microservicios</strong></td><td>Equipos independientes, escalado y despliegue autónomo</td><td>Complejidad distribuida, datos, operación</td></tr>
+        <tr><td><strong>Orientada a eventos</strong></td><td>Flujos asíncronos, desacoplamiento temporal</td><td>Consistencia eventual, depuración difícil</td></tr>
+        <tr><td><strong>Serverless / FaaS</strong></td><td>Cargas intermitentes, <em>glue code</em></td><td>Límites de plataforma, <em>cold starts</em></td></tr>
+        <tr><td><strong>Cliente-servidor / n-capas</strong></td><td>Clásico, aplicaciones empresariales</td><td>Escalado y despliegue más rígidos</td></tr>
+        <tr><td><strong>Microkernel / plugins</strong></td><td>Producto extensible por terceros</td><td>Diseño del contrato de extensión</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>La decisión por defecto sensata es <strong>empezar por un monolito modular</strong> y
+  extraer servicios cuando exista un motivo real: un límite de equipo, un requisito de escalado
+  o una asincronía genuina. La arquitectura prematura de microservicios es una de las causas
+  más frecuentes de fracaso en proyectos que aún no han validado el dominio.</p>
+
+  <details class="deep" id="deep-estilos">
+    <summary><span class="ico">+</span>Monolito modular, hexagonal y microservicios: cómo se decide
+      <span class="hint">guía de elección</span></summary>
+    <div class="body">
+      <h4>Monolito modular</h4>
+      <p>Un único despliegue, módulos con límites internos explícitos y sin acceso a las
+      estructuras internas de otro módulo. Aporta el 80 % del beneficio organizativo de los
+      microservicios sin ninguno de sus costes operativos. Los límites se expresan en el
+      código: paquetes por dominio, interfaces entre módulos, y pruebas que fallan si un módulo
+      importa el interior de otro.</p>
+      <h4>Hexagonal (puertos y adaptadores)</h4>
+      <p>El dominio en el centro no conoce nada de fuera. Cada dependencia externa es un
+      <em>puerto</em> definido por el dominio y un <em>adaptador</em> que lo implementa:
+      base de datos, HTTP, cola de mensajes, sistema de ficheros. El beneficio real es que la
+      lógica de negocio se puede probar sin infraestructura, y que cambiar de base de datos es
+      escribir un adaptador.</p>
+      <h4>Microservicios</h4>
+      <p>Justificado cuando hay <strong>límites de equipo reales</strong> (equipos que necesitan
+      desplegar sin coordinarse) o requisitos de escalado genuinamente distintos por
+      componente. Aporta autonomía; exige a cambio, sin excepción: observabilidad distribuida,
+      contratos versionados, tolerancia a fallos en cada llamada, gestión de datos por servicio
+      y capacidad operativa madura.</p>
+      <div class="callout"><b>Señal de alarma:</b> si tu «microservicio» necesita desplegarse
+      junto con otro para funcionar, tienes un <em>monolito distribuido</em> — todos los costes
+      de la distribución con ninguno de sus beneficios. Es el antipatrón más caro de esta
+      década.</div>
+    </div>
+  </details>
+</section>
+
+<section id="patrones">
+  <h2><span class="num">02</span>Patrones</h2>
+  <p>Un patrón es una <strong>solución reutilizable a un problema recurrente en un contexto
+  dado</strong>. No es código ni una ley: es vocabulario compartido y una plantilla de
+  decisión. Se suelen agrupar en tres niveles.</p>
+
+  <h3 id="diseno">Patrones de diseño (nivel de clases/objetos)</h3>
+  <p>Los clásicos del GoF, agrupados por intención:</p>
+  <ul>
+    <li><strong>Creacionales</strong>: Factory Method, Abstract Factory, Builder, Singleton,
+      Prototype. Controlan cómo se construyen los objetos.</li>
+    <li><strong>Estructurales</strong>: Adapter, Decorator, Facade, Proxy, Composite, Bridge,
+      Flyweight. Componen objetos y adaptan interfaces.</li>
+    <li><strong>De comportamiento</strong>: Strategy, Observer, Command, State, Template Method,
+      Iterator, Chain of Responsibility, Mediator, Visitor. Encapsulan algoritmos e
+      interacciones.</li>
+  </ul>
+  <p>Su valor está en nombrar decisiones ya conocidas. Su riesgo es forzar la abstracción sobre
+  un problema que no la necesita.</p>
+
+  <details class="deep" id="deep-gof">
+    <summary><span class="ico">+</span>Los 23 patrones GoF: problema, forma y cuándo se usa
+      <span class="hint">catálogo completo</span></summary>
+    <div class="body">
+      <p>El catálogo original (Gamma, Helm, Johnson, Vlissides, 1994) sigue siendo la
+      referencia. Conviene retener la pregunta que responde cada uno más que su estructura.</p>
+
+      <h4>Creacionales — ¿cómo se crea el objeto?</h4>
+      <ul>
+        <li><strong>Factory Method</strong> — la subclase decide qué clase concreta instanciar.
+        Útil cuando la creación depende de configuración o de la variante del cliente.</li>
+        <li><strong>Abstract Factory</strong> — familias de objetos coherentes entre sí (toda
+        una interfaz para Windows, toda otra para Linux).</li>
+        <li><strong>Builder</strong> — construcción paso a paso de objetos complejos con muchos
+        parámetros opcionales. Evita constructores con ocho argumentos y banderas.</li>
+        <li><strong>Singleton</strong> — instancia única global. <em>Usar con extrema
+        moderación</em>: es estado global mutable disfrazado, y se ha convertido en uno de los
+        antipatrones más frecuentes. En la mayoría de casos, inyección de dependencias con un
+        contenedor resuelve el problema real sin el global.</li>
+        <li><strong>Prototype</strong> — crear nuevos objetos clonando uno existente.</li>
+      </ul>
+
+      <h4>Estructurales — ¿cómo se compone?</h4>
+      <ul>
+        <li><strong>Adapter</strong> — hace encajar una interfaz incompatible con la esperada.
+        La primera línea de defensa contra el acoplamiento a terceros.</li>
+        <li><strong>Decorator</strong> — añade responsabilidades envolviendo el objeto, sin
+        herencia. Componible en cualquier orden.</li>
+        <li><strong>Facade</strong> — una interfaz simple sobre un subsistema complejo.
+        Reduce la superficie de un límite.</li>
+        <li><strong>Proxy</strong> — un sustituto que controla el acceso: perezoso, remoto,
+        protegido, con caché.</li>
+        <li><strong>Composite</strong> — trata lo individual y lo compuesto de la misma forma
+        (árboles, jerarquías, permisos anidados).</li>
+        <li><strong>Bridge</strong> — separa la abstracción de su implementación para poder
+        variar ambas por separado.</li>
+        <li><strong>Flyweight</strong> — comparte estado común entre muchos objetos para
+        ahorrar memoria.</li>
+      </ul>
+
+      <h4>De comportamiento — ¿cómo interactúan?</h4>
+      <ul>
+        <li><strong>Strategy</strong> — algoritmos intercambiables tras una interfaz común. El
+        patrón más rentable del catálogo.</li>
+        <li><strong>Observer</strong> — notificación de cambios a múltiples interesados sin
+        acoplarlos.</li>
+        <li><strong>Command</strong> — encapsula una petición como objeto: deshacer, rehacer,
+        encolar, registrar.</li>
+        <li><strong>State</strong> — el objeto cambia de comportamiento según su estado interno,
+        sin condicionales gigantes.</li>
+        <li><strong>Template Method</strong> — el esqueleto del algoritmo en la base, los pasos
+        concretos en la subclase.</li>
+        <li><strong>Iterator</strong> — recorrer una colección sin exponer su representación.</li>
+        <li><strong>Chain of Responsibility</strong> — una cadena de manejadores hasta que uno
+        atiende la petición (validaciones, filtros, middlewares).</li>
+        <li><strong>Mediator</strong> — centraliza la comunicación entre muchos objetos para
+        que no se conozcan entre sí.</li>
+        <li><strong>Visitor</strong> — añade operaciones a una jerarquía de tipos sin modificarla
+        (compiladores, analizadores, exportadores).</li>
+        <li><strong>Memento</strong> — captura y restaura el estado interno sin romper el
+        encapsulamiento.</li>
+        <li><strong>Interpreter</strong> — gramática y evaluador para un lenguaje sencillo
+        (expresiones, reglas de negocio).</li>
+      </ul>
+
+      <div class="callout"><b>Uso juicioso:</b> los patrones son vocabulario, no requisitos.
+      Aplicar Strategy donde basta un <code>if</code>, o Abstract Factory cuando solo existe
+      una implementación, produce indirecciones que nadie pedirá explicar. La pregunta correcta
+      no es «¿qué patrón encaja aquí?» sino «¿qué problema real tengo y qué cambio va a
+      necesitar mañana este código?».</div>
+    </div>
+  </details>
+
+  <h3 id="arqui">Patrones arquitectónicos (nivel de sistema)</h3>
+  <ul>
+    <li><strong>Layered (capas)</strong>: presentación, lógica, datos, con dependencias
+      unidireccionales.</li>
+    <li><strong>Hexagonal (puertos y adaptadores)</strong>: el dominio en el centro; todo lo
+      externo (base de datos, HTTP, colas) es un adaptador que implementa un puerto. Aísla la
+      lógica de negocio del detalle tecnológico.</li>
+    <li><strong>Clean Architecture / Onion</strong>: variantes de lo mismo — las dependencias
+      apuntan siempre hacia dentro, hacia el dominio.</li>
+    <li><strong>MVC / MVVM / MVP</strong>: separación presentación–modelo; vive en el nivel de
+      interfaz.</li>
+    <li><strong>CQRS</strong>: separa el modelo de escritura del de lectura. No exige dos bases
+      de datos, pero lo permite.</li>
+    <li><strong>Event Sourcing</strong>: el estado es el resultado de una secuencia inmutable de
+      eventos; la verdad es el log, no la tabla actual.</li>
+    <li><strong>Saga</strong>: gestiona transacciones repartidas entre servicios mediante
+      compensaciones, ya que no existe una transacción distribuida real.</li>
+    <li><strong>Outbox</strong>: garantiza que escribir en la base y publicar un mensaje ocurran
+      juntos.</li>
+    <li><strong>Circuit Breaker, Retry con backoff, Bulkhead</strong>: tolerancia a fallos en
+      sistemas distribuidos.</li>
+    <li><strong>API Gateway, BFF (Backend for Frontend)</strong>: composición y adaptación en la
+      puerta de entrada.</li>
+    <li><strong>Strangler Fig</strong>: migración incremental de un sistema heredado.</li>
+  </ul>
+
+  <details class="deep" id="deep-cqrs">
+    <summary><span class="ico">+</span>CQRS y Event Sourcing: qué son y cuándo valen la pena
+      <span class="hint">patrones de alto impacto</span></summary>
+    <div class="body">
+      <h4>CQRS (Command Query Responsibility Segregation)</h4>
+      <p>Separar el modelo que escribe del modelo que lee. El motivo es que ambas necesidades
+      rara vez coinciden: escribir un pedido exige validar invariantes y ser consistente;
+      listar pedidos con filtros, agregados y búsqueda exige desnormalizar. Forzar un único
+      modelo obliga a compromisos que perjudican a los dos.</p>
+      <p><strong>Puede aplicarse a la ligera</strong>: dos interfaces distintas sobre el mismo
+      almacén ya es CQRS y ya aporta claridad. La versión completa (dos almacenes, proyecciones
+      y sincronización) solo se justifica cuando la carga de lectura es radicalmente mayor que
+      la de escritura o los requisitos difieren mucho. Su coste es la consistencia eventual
+      entre ambos lados: hay que asumir que una escritura puede no verse de inmediato.</p>
+
+      <h4>Event Sourcing</h4>
+      <p>En lugar de guardar el estado actual, se guardan los hechos que lo produjeron. El
+      estado es una proyección del log de eventos. Aporta lo que ninguna base de datos
+      relacional da gratis: <strong>historial completo auditable, reconstrucción del estado a
+      cualquier instante, y la posibilidad de añadir nuevas proyecciones sobre hechos
+      pasados</strong>.</p>
+      <p>Es especialmente adecuado cuando el dominio es intrínsecamente un flujo de sucesos —
+      cuentas financieras, flujos de trabajo, sistemas de reservas, auditoría regulatoria.</p>
+      <div class="callout"><b>Sus tres costes reales:</b> (1) versionado de eventos — un
+      esquema de evento antiguo sigue existiendo para siempre; (2) las consultas directas son
+      incómodas, se necesitan proyecciones; (3) <em>replay</em> y ajustes de esquema pueden
+      requerir reprocesar millones de hechos. No adoptarlo por elegancia, sino por necesidad
+      de auditoría o de historia completa.</div>
+      <p>La combinación habitual es CQRS + Event Sourcing: el log de eventos es la fuente de
+      verdad de la escritura, y proyecciones desnormalizadas sirven las lecturas.</p>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-resiliencia">
+    <summary><span class="ico">+</span>Resiliencia distribuida: Circuit Breaker, Outbox y Saga
+      <span class="hint">lo que evita que un fallo sea total</span></summary>
+    <div class="body">
+      <h4>Circuit Breaker</h4>
+      <p>Envuelve una llamada remota y, tras un número de fallos consecutivos, deja de
+      intentarla y falla rápido. Tiene tres estados: <em>cerrado</em> (pasa),
+      <em>abierto</em> (rechaza sin llamar) y <em>semiabierto</em> (deja pasar una prueba para
+      ver si se recuperó). El valor no está en ahorrar la llamada, sino en <strong>evitar el
+      fallo en cascada</strong>: sin él, un servicio lento consume los hilos de todos sus
+      clientes y los tumba también.</p>
+      <ul>
+        <li><strong>Retry con backoff exponencial y jitter</strong> — reintentar sin esperar
+        creciente amplifica la sobrecarga y convierte un bache en una caída. El jitter evita
+        que todos los clientes reintenten a la vez.</li>
+        <li><strong>Bulkhead</strong> — aislar recursos por dependencia (grupos de hilos,
+        conexiones) para que el fallo de una no consuma la capacidad de las demás. Viene del
+        vocabulario naval: compartimentos estancos.</li>
+        <li><strong>Timeout explícito en toda llamada</strong> — sin él, el valor por defecto
+        suele ser infinito, y una llamada colgada es peor que una fallida.</li>
+      </ul>
+
+      <h4>Outbox</h4>
+      <p>Resolver el problema de escribir en la base de datos y publicar un mensaje de forma
+      atómica, que sin coordinación distribuida es imposible. La solución: escribir el evento
+      en una tabla <em>outbox</em> dentro de la misma transacción que el cambio de estado, y
+      un proceso aparte lee esa tabla y publica. Así <strong>o se guardan ambos o ninguno</strong>,
+      y la publicación se hace al menos una vez, con idempotencia en el consumidor.</p>
+
+      <h4>Saga</h4>
+      <p>Sustituye la transacción distribuida, que no existe en la práctica, por una secuencia
+      de transacciones locales con <strong>compensaciones</strong>: si el paso 4 falla, se
+      ejecuta la operación inversa de los pasos 3, 2 y 1. Dos formas de coordinarla:
+      <em>orquestación</em> (un coordinador central que conoce los pasos) o
+      <em>coreografía</em> (cada servicio reacciona a eventos). La orquestación es más fácil de
+      entender y depurar; la coreografía acopla menos pero se vuelve difícil de seguir con
+      muchos participantes.</p>
+      <div class="callout"><b>Aviso:</b> no todo paso tiene compensación evidente. Cancelar un
+      envío no es lo mismo que no haberlo hecho. Donde no exista compensación honesta, el
+      diseño debe evitarlo o requerir intervención humana, no simular que se deshizo.</div>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-migracion">
+    <summary><span class="ico">+</span>Strangler Fig y migración de sistemas heredados
+      <span class="hint">cómo cambiar sin parar</span></summary>
+    <div class="body">
+      <p>Reescribir un sistema en funcionamiento es la operación de mayor riesgo en ingeniería
+      de software, y la mayoría de las reescrituras integrales fracasan. El patrón
+      <strong>Strangler Fig</strong> (higuera estranguladora) hace lo contrario: deja crecer el
+      sistema nuevo alrededor del viejo y va cortando ramas.</p>
+      <h4>Secuencia típica</h4>
+      <ol>
+        <li><strong>Poner una fachada</strong> (proxy, gateway) delante del sistema heredado.
+        Nadie cambia su integración; el tráfico empieza a pasar por un punto que controlas.</li>
+        <li><strong>Elegir un flujo de negocio vertical</strong> — no una capa técnica, sino un
+        caso de uso completo de principio a fin. Es la unidad de migración.</li>
+        <li><strong>Construir la versión nueva</strong> de ese flujo y enrutarlo desde la
+        fachada, comparando resultados con el viejo en paralelo (<em>shadow traffic</em>)
+        antes de confiar en él.</li>
+        <li><strong>Retirar la rama antigua</strong>. En este punto ya no se puede volver
+        atrás, y ese es el objetivo: reducir irreversiblemente el sistema heredado.</li>
+      </ol>
+      <p>Su ventaja frente a la reescritura es que <strong>cada paso entrega valor y es
+      reversible</strong>, y que permite aprender el dominio mientras se migra, en lugar de
+      tener que adivinarlo entero antes de empezar. Su principal requisito es una
+      sincronización de datos correcta durante la convivencia de ambos sistemas.</p>
+    </div>
+  </details>
+
+  <h3 id="datos">Patrones de datos y de integración</h3>
+  <ul>
+    <li><strong>Repositorio / DAO</strong>: abstraer la persistencia tras una interfaz del
+      dominio.</li>
+    <li><strong>Unit of Work</strong>: agrupar cambios en una única transacción.</li>
+    <li><strong>Active Record / Data Mapper</strong>: dos formas opuestas de mapear objetos a
+      tablas.</li>
+    <li><strong>Sharding, replicación, caché</strong> (write-through, write-behind,
+      cache-aside).</li>
+    <li><strong>Publish/Subscribe, Request/Reply, Message Queue</strong>, entrega al menos una
+      vez vs. como máximo una vez.</li>
+  </ul>
+
+  <details class="deep" id="deep-cache">
+    <summary><span class="ico">+</span>Estrategias de caché y sus trampas
+      <span class="hint">invalidación y estampida</span></summary>
+    <div class="body">
+      <p>La caché parece la optimización más sencilla y es una de las fuentes de error más
+      sutiles: introduce un segundo lugar donde vive la verdad.</p>
+      <div class="grid2">
+        <div class="card"><h5>CACHE-ASIDE</h5>
+        <p>La aplicación consulta la caché; si falla, lee del origen y guarda. La más común y
+        la más flexible. Obliga a gestionar el fallo y la invalidación en el código de
+        aplicación.</p></div>
+        <div class="card"><h5>WRITE-THROUGH</h5>
+        <p>La escritura va a la caché y esta escribe al origen de forma síncrona. Consistente,
+        pero añade latencia a toda escritura.</p></div>
+        <div class="card"><h5>WRITE-BEHIND</h5>
+        <p>La caché absorbe la escritura y la vuelca al origen después. Muy rápida, pero una
+        caída de la caché puede perder datos.</p></div>
+        <div class="card"><h5>READ-THROUGH</h5>
+        <p>La propia caché carga del origen cuando falta el dato. Simplifica la aplicación a
+        costa de una caché «inteligente» que conoce el origen.</p></div>
+      </div>
+      <h4>Las trampas que hay que anticipar</h4>
+      <ul>
+        <li><strong>Invalidación</strong> — el problema real, y el motivo por el que solo hay
+        dos cosas difíciles en informática. Toda entrada necesita política de expiración o
+        evento de invalidación; sin una de las dos, es una fuente de datos obsoletos.</li>
+        <li><strong>Estampida (<em>thundering herd</em>)</strong> — al expirar una clave popular,
+        cientos de peticiones van al origen a la vez. Se mitiga con expiraciones escalonadas y
+        bloqueo por clave.</li>
+        <li><strong>Penetración</strong> — consultas de claves que no existen van siempre al
+        origen. Se mitiga cacheando la ausencia.</li>
+        <li><strong>Corrupción por dependencia oculta</strong> — una clave que en realidad
+        depende de otro dato que cambia. Frecuente al cachear listas y agregados.</li>
+      </ul>
+      <p>Regla: <strong>cachea lo que se lee mucho y cambia poco</strong>, y nunca como
+      sustituto de un modelo de datos correcto.</p>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-mensajeria">
+    <summary><span class="ico">+</span>Mensajería: garantías de entrega y pub/sub
+      <span class="hint">semántica de las colas</span></summary>
+    <div class="body">
+      <p>La elección de garantía de entrega condiciona todo el diseño del consumidor. No es un
+      detalle del broker: es una decisión arquitectónica.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Garantía</th><th>Qué asegura</th><th>Qué exige al consumidor</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Como máximo una vez</strong></td><td>No hay duplicados; puede haber pérdidas</td><td>Tolerar pérdida. Aceptable para métricas o telemetría.</td></tr>
+            <tr><td><strong>Al menos una vez</strong></td><td>No hay pérdidas; puede haber duplicados</td><td><strong>Idempotencia obligatoria.</strong> Es el modo por defecto en la práctica.</td></tr>
+            <tr><td><strong>Exactamente una vez</strong></td><td>Ni pérdida ni duplicado</td><td>Coordina transacción y offset; más caro y con más límites de plataforma.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>La clave: <strong>siempre habrá duplicados, así que el consumidor debe ser
+      idempotente</strong>. Es más barato hacer el consumidor repetible que perseguir el
+      «exactamente una vez» en toda la cadena.</p>
+      <h4>Cola vs. tema (<em>pub/sub</em>)</h4>
+      <ul>
+        <li><strong>Cola</strong> — un mensaje lo procesa un consumidor. Útil para repartir
+        carga de trabajo.</li>
+        <li><strong>Tema / pub-sub</strong> — un hecho lo ven todos los suscriptores. Útil para
+        difundir eventos de dominio.</li>
+        <li><strong>Orden</strong> — garantizado dentro de una partición, no globalmente. Si el
+        orden importa por entidad, hay que particionar por esa entidad.</li>
+        <li><strong>Cola de mensajes muertos</strong> — imprescindible: sin ella, un mensaje
+        veneno bloquea la cola o se descarta en silencio.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h3 id="antipatrones">Antipatrones (igual de útiles de conocer)</h3>
+  <p><em>Big Ball of Mud</em>, <em>God Object</em>, <em>Distributed Monolith</em>
+  (microservicios que en realidad están acoplados), <em>Golden Hammer</em>, <em>Anemic Domain
+  Model</em>, <em>Premature Optimization</em>. Reconocerlos es a menudo más rentable que
+  aprender un patrón nuevo.</p>
+
+  <details class="deep" id="deep-antipatrones">
+    <summary><span class="ico">+</span>Antipatrones: síntoma, causa y remedio
+      <span class="hint">lo que hay que detectar</span></summary>
+    <div class="body">
+      <div class="grid2">
+        <div class="card"><h5>BIG BALL OF MUD</h5>
+        <p><em>Síntoma:</em> nadie sabe qué toca qué; todo depende de todo.<br>
+        <em>Causa:</em> presión de plazo sostenida sin refactorización ni límites.<br>
+        <em>Remedio:</em> no reescribir; introducir límites y aislar Strangler Fig por
+        flujos.</p></div>
+        <div class="card"><h5>GOD OBJECT</h5>
+        <p><em>Síntoma:</em> una clase de 3.000 líneas que aparece en casi todos los
+        cambios.<br>
+        <em>Causa:</em> responsabilidades acumuladas sin criterio de cohesión.<br>
+        <em>Remedio:</em> partir por responsabilidad, no por tamaño técnico.</p></div>
+        <div class="card"><h5>DISTRIBUTED MONOLITH</h5>
+        <p><em>Síntoma:</em> hay que desplegar varios servicios juntos para que funcione
+        algo.<br>
+        <em>Causa:</em> partir por capas técnicas en lugar de por límites de dominio.<br>
+        <em>Remedio:</em> redibujar los límites por contexto, o volver a un monolito
+        modular.</p></div>
+        <div class="card"><h5>GOLDEN HAMMER</h5>
+        <p><em>Síntoma:</em> todo se resuelve con la misma tecnología con independencia del
+        problema.<br>
+        <em>Causa:</em> familiaridad confundida con idoneidad.<br>
+        <em>Remedio:</em> criterios explícitos de elección, y disposición a no usar lo
+        propio.</p></div>
+        <div class="card"><h5>ANEMIC DOMAIN MODEL</h5>
+        <p><em>Síntoma:</em> clases de dominio con solo datos y <em>getters/setters</em>;
+        toda la lógica vive en servicios.<br>
+        <em>Causa:</em> ver el dominio como una tabla.<br>
+        <em>Remedio:</em> poner las invariantes en el propio modelo, no en quien lo usa.</p></div>
+        <div class="card"><h5>PREMATURE OPTIMIZATION</h5>
+        <p><em>Síntoma:</em> complejidad justificada por un rendimiento no medido.<br>
+        <em>Causa:</em> decidir por intuición.<br>
+        <em>Remedio:</em> medir primero, y aceptar el coste de la simplicidad.</p></div>
+      </div>
+      <p>Hay un sexto que merece mención por frecuencia en equipos ágiles:
+      <strong>carga del equipo al 100 %</strong>. Un equipo sin holgura no tiene capacidad de
+      responder a incidentes, ni de mejorar, ni de aprender; la productividad a corto plazo se
+      compra con fragilidad a medio.</p>
+    </div>
+  </details>
+</section>
+
+<section id="metodologias">
+  <h2><span class="num">03</span>Metodologías</h2>
+
+  <h3 id="proceso">De proceso</h3>
+  <ul>
+    <li><strong>Cascada (<em>Waterfall</em>)</strong>: fases secuenciales. Sirve cuando el
+      alcance es estable y el coste del cambio de requisitos es alto (obra civil,
+      hardware).</li>
+    <li><strong>Iterativo e incremental</strong>: entregas pequeñas y repetidas; es la base de
+      casi todo lo moderno.</li>
+    <li><strong>Ágil</strong>: el <em>Manifiesto Ágil</em> (2001) prioriza individuos, software
+      funcionando, colaboración con el cliente y respuesta al cambio. No es una metodología
+      cerrada sino un conjunto de valores.</li>
+    <li><strong>Scrum</strong>: iteraciones de duración fija (<em>sprints</em>), roles (Product
+      Owner, Scrum Master, equipo), artefactos (backlog, incremento) y ceremonias
+      (planificación, daily, revisión, retrospectiva).</li>
+    <li><strong>Kanban</strong>: flujo continuo, límites de trabajo en curso (WIP),
+      visualización. Mejor que Scrum cuando el trabajo es entrante e impredecible (soporte,
+      operaciones).</li>
+    <li><strong>XP (Extreme Programming)</strong>: TDD, programación por parejas, integración
+      continua, diseño simple, refactorización.</li>
+    <li><strong>Lean y DevOps</strong>: eliminar desperdicio, entregar rápido y de forma segura,
+      con responsabilidad compartida entre desarrollo y operaciones. <strong>CI/CD</strong> como
+      práctica central.</li>
+  </ul>
+
+  <details class="deep" id="deep-scrum-kanban">
+    <summary><span class="ico">+</span>Scrum vs. Kanban: cómo elegir de verdad
+      <span class="hint">comparativa</span></summary>
+    <div class="body">
+      <p>La elección no depende de la moda sino de la naturaleza del trabajo entrante.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Dimensión</th><th>Scrum</th><th>Kanban</th></tr></thead>
+          <tbody>
+            <tr><td>Ritmo</td><td>Ciclos fijos (sprints)</td><td>Flujo continuo</td></tr>
+            <tr><td>Cambio a mitad</td><td>Se protege el sprint; el cambio va al siguiente</td><td>Se acepta cuando hay capacidad</td></tr>
+            <tr><td>Métrica principal</td><td>Velocidad por sprint</td><td>Tiempo de ciclo y WIP</td></tr>
+            <tr><td>Roles</td><td>PO, Scrum Master, equipo</td><td>No prescribe roles</td></tr>
+            <tr><td>Encaja con</td><td>Producto con roadmap y trabajo planificable</td><td>Soporte, operaciones, trabajo entrante e impredecible</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En la práctica, muchos equipos usan un híbrido: planificación por sprints con límites de
+      WIP y flujo continuo dentro. Lo importante no es el marco nominal sino dos cosas:
+      <strong>tener trabajo en curso limitado</strong> y <strong>revisar el proceso con
+      regularidad</strong>.</p>
+      <div class="callout"><b>La métrica que engaña:</b> la velocidad (puntos por sprint) no es
+      productividad. Sirve para prever el propio equipo y nada más. Comparar velocidades entre
+      equipos es un error de método, no de datos.</div>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-devops">
+    <summary><span class="ico">+</span>DevOps y CI/CD: las prácticas que sostienen la velocidad
+      <span class="hint">entrega continua</span></summary>
+    <div class="body">
+      <p>DevOps no es una metodología ni un puesto de trabajo: es la desaparición de la frontera
+      entre quien construye y quien opera, con el objetivo de acortar el tiempo entre una idea y
+      su valor real. Se apoya en prácticas concretas:</p>
+      <ul>
+        <li><strong>Integración continua (CI)</strong> — cada cambio se integra, compila y pasa
+        las pruebas automáticamente. El objetivo es que la rama principal esté siempre
+        desplegable.</li>
+        <li><strong>Entrega continua (CD)</strong> — el artefacto que pasa CI puede llegar a
+        producción sin trabajo manual. Despliegue por canalización, no por madrugada.</li>
+        <li><strong>Infraestructura como código</strong> — entornos versionados y reproducibles.
+        Elimina la deriva entre desarrollo y producción, que es la causa de la mayoría de los
+        «en mi máquina funciona».</li>
+        <li><strong>Despliegue canario y por banderas (<em>feature flags</em>)</strong> — soltar
+        el cambio a un porcentaje del tráfico y poder apagarlo sin desplegar. Desacopla
+        desplegar de liberar.</li>
+        <li><strong>Observabilidad</strong> — sin métricas, trazas y logs correlacionados no se
+        puede operar lo que se despliega rápido.</li>
+      </ul>
+      <p>Las cuatro métricas de referencia del sector para saber si esto funciona:
+      <strong>frecuencia de despliegue, tiempo de entrega de un cambio, tasa de fallo de
+      cambios y tiempo de restauración</strong>. Las dos primeras miden velocidad; las dos
+      segundas, estabilidad. No son ejes opuestos en la práctica: los equipos con mayor
+      frecuencia de despliegue suelen tener menor tasa de fallo.</p>
+    </div>
+  </details>
+
+  <h3 id="ingenieria">De ingeniería y diseño</h3>
+  <ul>
+    <li><strong>Modelado de dominio (DDD)</strong>: <em>lenguaje ubicuo</em>, <em>bounded
+      contexts</em>, entidades, agregados, eventos de dominio, contextos de integración. Es el
+      puente entre negocio y arquitectura más útil de las últimas décadas.</li>
+    <li><strong>TDD / BDD</strong>: escribir primero la prueba, luego el código que la
+      satisface.</li>
+    <li><strong>Refactorización</strong>: cambiar la estructura sin cambiar el
+      comportamiento.</li>
+    <li><strong>Architecture Decision Records (ADR)</strong>: documentar cada decisión
+      relevante con su contexto, alternativas y consecuencias. Barato y enormemente valioso a
+      los seis meses.</li>
+    <li><strong>C4 model</strong>: cuatro niveles de diagrama (contexto, contenedores,
+      componentes, código) para describir arquitectura sin perderse.</li>
+    <li><strong>ATAM y evaluación de arquitectura</strong>: análisis de compromisos entre
+      atributos de calidad con los <em>stakeholders</em>.</li>
+  </ul>
+
+  <details class="deep" id="deep-ddd">
+    <summary><span class="ico">+</span>DDD: contextos delimitados, agregados y eventos
+      <span class="hint">el puente negocio-arquitectura</span></summary>
+    <div class="body">
+      <p>El error más común al aplicar DDD es tratarlo como un conjunto de patrones de código.
+      En realidad es, en primer lugar, una disciplina de <strong>lenguaje y fronteras</strong>.</p>
+
+      <h4>Lenguaje ubicuo</h4>
+      <p>El mismo vocabulario en conversación, código, documentación y base de datos. Cuando
+      negocio dice «póliza» y el código dice <code>Record</code>, cada reunión traduce y cada
+      traducción pierde información. El lenguaje ubicuo no se documenta al margen: vive en los
+      nombres del código.</p>
+
+      <h4>Bounded contexts (contextos delimitados)</h4>
+      <p>La misma palabra significa cosas distintas en áreas distintas. «Cliente» en ventas
+      (con historial comercial) no es «Cliente» en facturación (con datos fiscales) ni en
+      soporte (con incidencias). Un contexto delimitado es donde un modelo y su lenguaje son
+      válidos y consistentes. <strong>Son las fronteras naturales de los servicios.</strong></p>
+      <p>Su relación se define con los <em>context maps</em>: sociedades, cliente-proveedor,
+      capa anticorrupción (<em>anti-corruption layer</em>, un adaptador que impide que el
+      modelo ajeno contamine el propio), o trabajo compartido.</p>
+
+      <h4>Elementos tácticos</h4>
+      <ul>
+        <li><strong>Entidad</strong> — tiene identidad propia y ciclo de vida; dos entidades con
+        los mismos datos siguen siendo distintas.</li>
+        <li><strong>Objeto valor</strong> — inmutable, definido por sus atributos (un importe,
+        una dirección, un rango de fechas). No tiene identidad.</li>
+        <li><strong>Agregado</strong> — el concepto decisivo. Un grupo de objetos que cambia
+        como una unidad, con una <em>raíz</em> por la que se accede y se aplican las
+        invariantes. La regla: <strong>una transacción modifica un solo agregado</strong>. Los
+        agregados deben ser pequeños; hacerlos grandes produce contención y bloqueos.</li>
+        <li><strong>Evento de dominio</strong> — algo que ocurrió y que al negocio le importa
+        («PedidoConfirmado»). Se nombra en pasado y es la materia prima de la integración
+        entre contextos.</li>
+        <li><strong>Servicio de dominio</strong> — operación que no pertenece naturalmente a
+        ninguna entidad.</li>
+        <li><strong>Repositorio</strong> — acceso a agregados como si fueran colecciones.</li>
+      </ul>
+
+      <div class="callout"><b>Beneficio arquitectónico real:</b> los contextos delimitados dan
+      el criterio que casi nunca se tiene para decidir dónde cortar un servicio. Los
+      microservicios que se cortan por capas técnicas acaban acoplados; los que se cortan por
+      contextos delimitados tienen una razón de ser estable.</div>
+    </div>
+  </details>
+
+  <details class="deep" id="deep-adr-c4">
+    <summary><span class="ico">+</span>ADR y modelo C4: documentar sin burocracia
+      <span class="hint">plantillas prácticas</span></summary>
+    <div class="body">
+      <h4>ADR — Architecture Decision Record</h4>
+      <p>Un fichero de texto versionado en el propio repositorio, numerado y nunca borrado
+      (una decisión sustituida se marca como tal y se enlaza a la nueva). Estructura mínima:</p>
+      <ul>
+        <li><strong>Título y estado</strong> — «ADR-014: Usar cola de mensajes para integrar
+        facturación», <em>aceptada</em>.</li>
+        <li><strong>Contexto</strong> — qué situación obliga a decidir, con las restricciones
+        reales (plazo, equipo, sistemas existentes).</li>
+        <li><strong>Decisión</strong> — qué se hace, en una frase.</li>
+        <li><strong>Consecuencias</strong> — qué se gana, qué se pierde y qué se acepta como
+        deuda. La sección más útil y la que más se omite.</li>
+        <li><strong>Alternativas consideradas</strong> — y por qué se descartaron. Es lo que
+        evita rediscutir la misma decisión cada seis meses.</li>
+      </ul>
+      <p>Su valor no es documental sino social: convierte una discusión recurrente en un
+      artefacto que se resuelve una vez.</p>
+
+      <h4>Modelo C4</h4>
+      <p>Cuatro niveles de zoom, cada uno para un público distinto:</p>
+      <ul>
+        <li><strong>Nivel 1 · Contexto</strong> — el sistema como una caja y quién lo usa
+        (personas y sistemas externos). Para todo el mundo, incluido quien no es
+        técnico.</li>
+        <li><strong>Nivel 2 · Contenedores</strong> — las piezas desplegables (aplicación web,
+        API, base de datos, cola) y cómo se hablan. Es el diagrama más útil de los cuatro.</li>
+        <li><strong>Nivel 3 · Componentes</strong> — dentro de un contenedor, los módulos
+        principales y sus responsabilidades. Para el equipo que trabaja en él.</li>
+        <li><strong>Nivel 4 · Código</strong> — clases e interfaces. Rara vez merece la pena
+        mantenerlo a mano: se genera.</li>
+      </ul>
+      <p>Las dos reglas que hacen funcionar C4: <strong>cada diagrama lleva título, leyenda y
+      nivel explícito</strong>, y <strong>no mezcla niveles</strong>. La mayoría de los
+      diagramas inútiles de la industria son intentos de meter contexto, contenedores y clases
+      en la misma imagen.</p>
+    </div>
+  </details>
+
+  <h3 id="gestion">De gestión y estimación</h3>
+  <ul>
+    <li><strong>Historias de usuario y mapas de historias</strong>.</li>
+    <li><strong>Story points, Planning Poker, velocidad</strong>.</li>
+    <li><strong>OKR</strong> para alinear objetivos; <strong>MoSCoW</strong> para priorizar
+      alcance.</li>
+    <li><strong>Team Topologies</strong> (stream-aligned, platform, enabling,
+      complicated-subsystem) para organizar equipos según la arquitectura — la ley de Conway
+      actúa tanto si se diseña como si no.</li>
+  </ul>
+
+  <details class="deep" id="deep-conway">
+    <summary><span class="ico">+</span>Ley de Conway y Team Topologies
+      <span class="hint">organización = arquitectura</span></summary>
+    <div class="body">
+      <p>La <strong>ley de Conway</strong> (1968) observa que las organizaciones diseñan
+      sistemas que copian su propia estructura de comunicación. Como la estructura de
+      comunicación ya existe, el sistema la acabará reflejando: <strong>no es una predicción
+      sino una restricción</strong>. Dos consecuencias operativas:</p>
+      <ul>
+        <li>Si quieres una arquitectura concreta, <strong>organiza los equipos de esa
+        forma</strong> antes de escribir el código. Es la «maniobra inversa de Conway».</li>
+        <li>Si la arquitectura deseada no coincide con la organización, el sistema tenderá a
+        parecerse a la organización, no al diagrama.</li>
+      </ul>
+      <h4>Los cuatro tipos de equipo de Team Topologies</h4>
+      <ul>
+        <li><strong>Stream-aligned</strong> — alineado con un flujo de valor (un producto, una
+        parte del negocio). Es el tipo principal; todo lo demás existe para servirle.</li>
+        <li><strong>Platform</strong> — ofrece capacidades autoservicio que reducen la carga
+        cognitiva de los equipos de flujo (despliegue, observabilidad, datos, identidad).</li>
+        <li><strong>Enabling</strong> — ayuda temporalmente a un equipo a adquirir una
+        capacidad y luego se retira. No es soporte permanente.</li>
+        <li><strong>Complicated-subsystem</strong> — asume una parte que requiere
+        especialización profunda (un motor de cálculo, un componente de cifrado).</li>
+      </ul>
+      <p>La idea central es <strong>carga cognitiva</strong>: el tamaño de sistema que un
+      equipo puede sostener sin ahogarse. Es la razón por la que los equipos no deberían ser
+      demasiado grandes ni demasiado pequeños, y por la que un monolito único compartido por
+      veinte personas es un problema organizativo antes que técnico.</p>
+    </div>
+  </details>
+</section>
+
+<section id="encaje">
+  <h2><span class="num">04</span>Cómo se encaja todo</h2>
+  <p>Estas tres capas se usan simultáneamente, y se condicionan:</p>
+  <ul>
+    <li>La <strong>metodología</strong> decide cómo se descubre el problema y se organiza el
+      trabajo.</li>
+    <li>Los <strong>atributos de calidad</strong> y el dominio deciden el
+      <strong>estilo arquitectónico</strong>.</li>
+    <li>Los <strong>patrones</strong> resuelven problemas concretos dentro de ese estilo.</li>
+  </ul>
+  <p>La ley de Conway (el sistema acaba copiando la estructura de comunicación de la
+  organización) y el <em>principio de inversión de dependencias</em> (depender de abstracciones,
+  no de detalles) funcionan como bisagras entre las tres: una organización mal dividida produce
+  una arquitectura mal dividida, y una arquitectura que no puede cambiar por debajo no
+  sobrevive a un cambio de tecnología.</p>
+
+  <details class="deep" id="deep-orden">
+    <summary><span class="ico">+</span>En qué orden decidir: secuencia práctica
+      <span class="hint">checklist</span></summary>
+    <div class="body">
+      <p>Un orden que funciona en la mayoría de proyectos nuevos:</p>
+      <ol>
+        <li><strong>Entiende el dominio antes que la tecnología.</strong> Los contextos
+        delimitados y el lenguaje ubicuo primero; los estilos después.</li>
+        <li><strong>Escribe los atributos de calidad como escenarios medibles</strong>, con
+        números. Sin cifras no hay compromiso explícito y todo el mundo asumirá que se cumplen
+        todos.</li>
+        <li><strong>Elige el estilo más simple que los satisfaga.</strong> Casi siempre es un
+        monolito modular con límites internos claros.</li>
+        <li><strong>Dibuja el diagrama de contenedores (C4 nivel 2)</strong> y compromételo.
+        Ese es el contrato entre equipos.</li>
+        <li><strong>Aplica patrones solo donde hay un problema concreto</strong>, no donde
+        encajaría bien uno abstracto.</li>
+        <li><strong>Registra cada decisión relevante como ADR</strong>, con sus consecuencias
+        aceptadas.</li>
+        <li><strong>Organiza los equipos según la arquitectura</strong> que quieres, y no al
+        revés.</li>
+        <li><strong>Revisa los compromisos periódicamente.</strong> Los atributos de calidad
+        cambian con el negocio, y una arquitectura correcta hace un año puede ser la carga de
+        hoy.</li>
+      </ol>
+      <div class="callout"><b>Las cuatro preguntas que resumen el oficio:</b> ¿qué decisiones
+      son caras de revertir? · ¿qué estamos sacrificando a cambio de qué? · ¿dónde está el
+      límite de este módulo y qué puede cambiar sin romper el exterior? · ¿qué parte del
+      sistema acopla a los equipos entre sí?</div>
+    </div>
+  </details>
+</section>
+</main></div>
+<footer>
+  <div class="inner">
+    <div>Documento autocontenido · sin dependencias externas</div>
+    <div class="spacer"></div>
+    <div>Los paneles marcados con <span style="color:var(--accent)">+</span> se despliegan al pulsarlos</div>
+  </div>
+</footer>
+
+<button class="ghost" id="totop">↑ Arriba</button>
+
+<script>
+(function(){
+  var html=document.documentElement;
+
+  /* Tema */
+  var tBtn=document.getElementById('themeBtn');
+  tBtn.addEventListener('click',function(){
+    var light=html.getAttribute('data-theme')==='light';
+    if(light){ html.removeAttribute('data-theme'); tBtn.textContent='Tema claro'; }
+    else { html.setAttribute('data-theme','light'); tBtn.textContent='Tema oscuro'; }
+  });
+
+  /* Expandir / contraer todo */
+  var eBtn=document.getElementById('expandAll'), expanded=false;
+  eBtn.addEventListener('click',function(){
+    expanded=!expanded;
+    document.querySelectorAll('details.deep').forEach(function(d){ d.open=expanded; });
+    eBtn.textContent = expanded ? 'Contraer todo' : 'Expandir todo';
+  });
+
+  /* Imprimir */
+  document.getElementById('printBtn').addEventListener('click',function(){
+    document.querySelectorAll('details.deep').forEach(function(d){ d.open=true; });
+    window.print();
+  });
+
+  /* Los botones "término" abren el panel asociado */
+  document.querySelectorAll('button.term').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=b.getAttribute('data-open');
+      var d=document.getElementById(id);
+      if(!d) return;
+      d.open=true;
+      d.scrollIntoView({behavior:'smooth',block:'center'});
+      d.querySelector('summary').focus();
+    });
+  });
+
+  /* Índice activo + barra de progreso + volver arriba */
+  var links=Array.prototype.slice.call(document.querySelectorAll('nav.toc a'));
+  var secs=links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  var bar=document.querySelector('#progress > i');
+  var top=document.getElementById('totop');
+  function onScroll(){
+    var y=window.scrollY||document.documentElement.scrollTop;
+    var h=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.width=(h>0 ? (y/h*100) : 0)+'%';
+    top.classList.toggle('on', y>600);
+    var idx=0;
+    secs.forEach(function(s,i){ if(s && s.getBoundingClientRect().top<=140) idx=i; });
+    links.forEach(function(a,i){ a.classList.toggle('active', i===idx); });
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  onScroll();
+
+  top.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+
+  /* Cualquier ancla interna abre el panel destino */
+  document.querySelectorAll('a[href^="#deep-"]').forEach(function(a){
+    a.addEventListener('click',function(){
+      var d=document.getElementById(a.getAttribute('href').slice(1));
+      if(d) d.open=true;
+    });
+  });
+})();
+</script>
+</body>
+</html>
